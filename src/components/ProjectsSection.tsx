@@ -54,9 +54,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
 
   const selectedImages = selectedProject ? getProjectImages(selectedProject) : [];
 
-  // Keyboard navigation for modal & lightbox gallery
+  // Keyboard navigation & background scroll lock for modal & lightbox gallery
   useEffect(() => {
     if (!selectedProject) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isLightboxOpen) {
@@ -71,7 +76,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [selectedProject, selectedImages.length, isLightboxOpen]);
 
   useEffect(() => {
@@ -240,7 +249,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
         {selectedProject && (
           <div 
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-hidden overscroll-contain"
           >
             <motion.div 
               initial={{ opacity: 0, scale: 0.96, y: 8 }}
@@ -337,7 +346,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
               </div>
 
               {/* RIGHT SIDE: Clean Info */}
-              <div className="lg:col-span-6 p-5 sm:p-8 overflow-y-auto max-h-[52vh] lg:max-h-[86vh] flex flex-col justify-between space-y-6">
+              <div className="lg:col-span-6 p-5 sm:p-8 overflow-y-auto overscroll-contain max-h-[52vh] lg:max-h-[86vh] flex flex-col justify-between space-y-6">
                 <div className="space-y-5">
                   {/* Top Bar: Category & Close */}
                   <div className="flex items-center justify-between gap-3">

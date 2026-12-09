@@ -183,37 +183,6 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
           </div>
         </div>
 
-        {/* Wall of Fame - Başarılarımız */}
-        <div className="space-y-6 sm:space-y-8">
-          <div className="flex items-end justify-between pb-3 border-b border-white/[0.06]">
-            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
-              Dereceler & Finalistlik
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            {spotlights.map((ach, i) => (
-              <div
-                key={i}
-                className="bg-white/[0.015] hover:bg-white/[0.03] border border-white/[0.04] p-5 sm:p-7 rounded-xl space-y-2.5 transition-colors flex flex-col justify-between"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-medium">
-                    <span className="text-blue-400/85 tracking-wider">{ach.year}</span>
-                    <span className="text-[#94A3B8]">{ach.rank}</span>
-                  </div>
-                  <h3 className="text-sm sm:text-lg font-bold text-white">
-                    {ach.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
-                    {ach.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Featured Projects Grid */}
         <div className="space-y-6 sm:space-y-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2 pb-3 border-b border-white/[0.06]">
@@ -297,6 +266,43 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
                 );
               });
             })()}
+          </div>
+        </div>
+
+        {/* Wall of Fame - Başarılarımız */}
+        <div className="space-y-6 sm:space-y-8">
+          <div className="flex items-end justify-between pb-3 border-b border-white/[0.06]">
+            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
+              Dereceler & Finalistlik
+            </h2>
+          </div>
+
+          <div
+            className={`grid grid-cols-1 gap-4 sm:gap-6 ${
+              spotlights.length % 2 === 0 && spotlights.length % 3 !== 0
+                ? 'md:grid-cols-2'
+                : 'md:grid-cols-3'
+            }`}
+          >
+            {spotlights.map((ach, i) => (
+              <div
+                key={i}
+                className="bg-white/[0.015] hover:bg-white/[0.03] border border-white/[0.04] p-5 sm:p-7 rounded-xl space-y-2.5 transition-colors flex flex-col justify-between"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-medium">
+                    <span className="text-blue-400/85 tracking-wider">{ach.year}</span>
+                    <span className="text-[#94A3B8]">{ach.rank}</span>
+                  </div>
+                  <h3 className="text-sm sm:text-lg font-bold text-white">
+                    {ach.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                    {ach.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
