@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-import { Search } from 'lucide-react';
+import { ExternalLink, Search } from 'lucide-react';
 import { PRESS_DATA } from '../data/mockData';
 import { PressItem } from '../types';
 
@@ -124,7 +124,7 @@ export const AnnouncementsSection: React.FC = () => {
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-[#121215]">
-                          <Newspaper className="w-12 h-12 text-zinc-600" />
+                          <span className="text-xs font-medium tracking-widest uppercase text-zinc-600">KTÜ SARGE</span>
                         </div>
                       )}
                     </div>
