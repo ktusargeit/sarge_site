@@ -168,7 +168,7 @@ export const JoinContactSection: React.FC<JoinContactSectionProps> = ({ onShowTo
           </div>
 
           {/* Contact Form */}
-          <div className="bg-[#18181b] p-4 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] shadow-lg">
+          <div className="bg-white/[0.015] p-5 sm:p-8 rounded-xl border border-white/[0.04]">
             <h3 className="text-base sm:text-xl font-bold text-white mb-3 sm:mb-6">{settings.contactFormTitle || 'Bize Mesaj Gönderin'}</h3>
             <form 
               action="https://formsubmit.co/sarge.iha.2025.2026@gmail.com" 
@@ -181,51 +181,51 @@ export const JoinContactSection: React.FC<JoinContactSectionProps> = ({ onShowTo
               <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" style={{ display: 'none' }} />
               
               <div>
-                <label className="block text-slate-300 font-semibold mb-1 sm:mb-2 text-xs sm:text-sm">Adınız Soyadınız *</label>
+                <label className="block text-slate-300 font-medium mb-1 sm:mb-2 text-xs sm:text-sm">Adınız Soyadınız *</label>
                 <input
                   type="text"
                   name="Ad_Soyad"
                   required
                   placeholder="Ad Soyad"
-                  className="w-full bg-[#09090b] border border-[#27272a] rounded-lg sm:rounded-xl p-2.5 sm:p-3 text-white focus:border-zinc-400 focus:outline-none transition-colors text-xs sm:text-sm"
+                  className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg p-2.5 sm:p-3 text-white focus:border-blue-500/60 focus:outline-none transition-colors text-xs sm:text-sm"
                 />
               </div>
               
               <div>
-                <label className="block text-slate-300 font-semibold mb-1 sm:mb-2 text-xs sm:text-sm">E-posta Adresiniz *</label>
+                <label className="block text-slate-300 font-medium mb-1 sm:mb-2 text-xs sm:text-sm">E-posta Adresiniz *</label>
                 <input
                   type="email"
                   name="Email"
                   required
                   placeholder="ornek@domain.com"
-                  className="w-full bg-[#09090b] border border-[#27272a] rounded-lg sm:rounded-xl p-2.5 sm:p-3 text-white focus:border-zinc-400 focus:outline-none transition-colors text-xs sm:text-sm"
+                  className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg p-2.5 sm:p-3 text-white focus:border-blue-500/60 focus:outline-none transition-colors text-xs sm:text-sm"
                 />
               </div>
               
               <div>
-                <label className="block text-slate-300 font-semibold mb-1 sm:mb-2 text-xs sm:text-sm">Konu</label>
+                <label className="block text-slate-300 font-medium mb-1 sm:mb-2 text-xs sm:text-sm">Konu</label>
                 <input
                   type="text"
                   name="Konu"
                   placeholder="Sponsorluk, SARGE EXPO, Genel Bilgi..."
-                  className="w-full bg-[#09090b] border border-[#27272a] rounded-lg sm:rounded-xl p-2.5 sm:p-3 text-white focus:border-zinc-400 focus:outline-none transition-colors text-xs sm:text-sm"
+                  className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg p-2.5 sm:p-3 text-white focus:border-blue-500/60 focus:outline-none transition-colors text-xs sm:text-sm"
                 />
               </div>
               
               <div>
-                <label className="block text-slate-300 font-semibold mb-1 sm:mb-2 text-xs sm:text-sm">Mesajınız *</label>
+                <label className="block text-slate-300 font-medium mb-1 sm:mb-2 text-xs sm:text-sm">Mesajınız *</label>
                 <textarea
                   name="Mesaj"
                   rows={4}
                   required
                   placeholder="İletmek istediğiniz mesajınız..."
-                  className="w-full bg-[#09090b] border border-[#27272a] rounded-lg sm:rounded-xl p-2.5 sm:p-3 text-white focus:border-zinc-400 focus:outline-none transition-colors resize-y text-xs sm:text-sm"
+                  className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg p-2.5 sm:p-3 text-white focus:border-blue-500/60 focus:outline-none transition-colors resize-y text-xs sm:text-sm"
                 ></textarea>
               </div>
               
               <button
                 type="submit"
-                className="w-full py-2.5 sm:py-3.5 rounded-lg sm:rounded-xl bg-[#102040] hover:bg-[#183060] text-white font-bold text-xs sm:text-sm transition-all shadow-md shadow-black/50 border border-[#234580] flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                className="w-full py-2.5 sm:py-3 rounded bg-[#0d3b8c] hover:bg-[#154eb8] text-white font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
                 <span>Mesajı Gönder</span>

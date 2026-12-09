@@ -49,7 +49,7 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
         </div>
 
         {sponsorsData.length === 0 ? (
-          <div className="bg-[#18181b] p-6 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] text-center space-y-2 sm:space-y-3">
+          <div className="bg-white/[0.015] p-6 sm:p-8 rounded-xl border border-white/[0.04] text-center space-y-2 sm:space-y-3">
             <p className="text-xs sm:text-sm text-[#94A3B8]">
               Yeni dönem sponsorluk görüşmelerimiz ve destek başvuru süreçlerimiz devam etmektedir.
             </p>
@@ -59,20 +59,20 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
             {/* Tier 1: Ana Sponsorlar */}
             {mainSponsors.length > 0 && (
               <div className="space-y-3 sm:space-y-4">
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <span className="text-[10px] sm:text-xs font-sans font-bold uppercase tracking-wider text-amber-400 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-md bg-amber-500/10 border border-amber-500/30">
+                <div className="flex items-center gap-3">
+                  <span className="text-[10px] sm:text-xs font-sans font-semibold uppercase tracking-widest text-amber-400/90">
                     Ana Sponsorlar
                   </span>
-                  <div className="h-px bg-[#27272a] flex-1"></div>
+                  <div className="h-px bg-white/[0.06] flex-1"></div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   {mainSponsors.map((sponsor) => (
                     <div
                       key={sponsor.id}
-                      className="bg-[#18181b] p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-amber-500/30 transition-all flex flex-col sm:flex-row items-center gap-3 sm:gap-6 shadow-xl relative group"
+                      className="bg-white/[0.015] hover:bg-white/[0.03] p-4 sm:p-6 rounded-xl border border-white/[0.05] transition-colors flex flex-col sm:flex-row items-center gap-4 sm:gap-6 relative group"
                     >
-                      <div className="w-full sm:w-40 h-20 sm:h-24 bg-[#121215] rounded-lg sm:rounded-xl border border-[#27272a] flex items-center justify-center p-2 sm:p-3 shrink-0">
+                      <div className="w-full sm:w-40 h-20 sm:h-24 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-2 sm:p-3 shrink-0">
                         <span className="font-extrabold font-sans text-base sm:text-lg text-white tracking-wider">
                           {sponsor.name}
                         </span>
@@ -110,19 +110,19 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
             {platinSponsors.length > 0 && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-sans font-bold uppercase tracking-wider text-white px-3 py-1 rounded-md bg-[#27272a] border border-[#3f3f46]/40">
+                  <span className="text-xs font-sans font-semibold uppercase tracking-widest text-white/85">
                     Platin Sponsorlar
                   </span>
-                  <div className="h-px bg-[#27272a] flex-1"></div>
+                  <div className="h-px bg-white/[0.06] flex-1"></div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {platinSponsors.map((sponsor) => (
                     <div
                       key={sponsor.id}
-                      className="bg-[#18181b] p-6 rounded-2xl border border-[#27272a] transition-all flex flex-col sm:flex-row items-center gap-6 shadow-lg"
+                      className="bg-white/[0.015] hover:bg-white/[0.03] p-6 rounded-xl border border-white/[0.04] transition-colors flex flex-col sm:flex-row items-center gap-6"
                     >
-                      <div className="w-full sm:w-36 h-20 bg-[#121215] rounded-xl border border-[#27272a] flex items-center justify-center p-3 shrink-0">
+                      <div className="w-full sm:w-36 h-20 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-3 shrink-0">
                         <span className="font-bold font-sans text-base text-white tracking-wider">
                           {sponsor.name}
                         </span>
@@ -144,19 +144,19 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
             {(altınSponsors.length > 0 || gumusSponsors.length > 0) && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-sans font-bold uppercase tracking-wider text-[#CBD5E1] px-3 py-1 rounded-md bg-[#18181b] border border-[#27272a]">
+                  <span className="text-xs font-sans font-semibold uppercase tracking-widest text-[#CBD5E1]">
                     Altın, Gümüş & Kurumsal Destekçiler
                   </span>
-                  <div className="h-px bg-[#27272a] flex-1"></div>
+                  <div className="h-px bg-white/[0.06] flex-1"></div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {[...altınSponsors, ...gumusSponsors].map((sponsor) => (
                     <div
                       key={sponsor.id}
-                      className="bg-[#18181b] p-4 rounded-xl border border-[#27272a] transition-all text-center space-y-2"
+                      className="bg-white/[0.015] hover:bg-white/[0.03] p-4 rounded-xl border border-white/[0.04] transition-colors text-center space-y-2"
                     >
-                      <div className="h-14 bg-[#121215] rounded-lg border border-[#27272a] flex items-center justify-center p-2">
+                      <div className="h-14 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-2">
                         <span className="font-bold font-sans text-xs text-white">
                           {sponsor.name}
                         </span>

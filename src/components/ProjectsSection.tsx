@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PROJECTS_DATA as initialProjects } from '../data/mockData';
 import { Project } from '../types';
-import { Plane, Rocket, Shield, Cpu, Award, ArrowUpRight, CheckCircle2, ChevronRight, ChevronLeft, Layers, Image as ImageIcon, X, Sparkles, Maximize2 } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, ChevronLeft, Image as ImageIcon, X, Maximize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { db } from '../lib/firebase';
 import { getCachedDoc } from '../lib/firebaseCache';
@@ -106,15 +106,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
 
         {/* Projects Grid or Empty State */}
         {projectsData.length === 0 ? (
-          <div className="text-center py-8 sm:py-16 px-3 bg-[#18181b] border border-[#27272a] rounded-xl sm:rounded-2xl max-w-xl mx-auto">
-            <Rocket className="w-8 h-8 sm:w-12 sm:h-12 text-zinc-500 mx-auto mb-2.5 sm:mb-4" />
+          <div className="text-center py-8 sm:py-16 px-3 bg-white/[0.015] border border-white/[0.04] rounded-xl max-w-xl mx-auto">
             <h3 className="text-sm sm:text-lg font-bold text-white mb-1 sm:mb-2">Henüz Proje Eklenmedi</h3>
             <p className="text-[11px] sm:text-sm text-[#94A3B8]">
               Yönetim panelinden projelerinizi ekleyip anında yayınlayabilirsiniz.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
           <AnimatePresence mode="popLayout">
             {projectsData.map((project) => {
               const projectImgs = getProjectImages(project);
@@ -133,9 +132,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
                     setCurrentImageIndex(activeCardIdx < projectImgs.length ? activeCardIdx : 0);
                     setSelectedProject(project);
                   }}
-                  className="bg-[#18181b] rounded-xl sm:rounded-2xl border border-[#27272a] hover:border-[#234580] transition-all overflow-hidden flex flex-col group cursor-pointer shadow-md hover:shadow-black/50"
+                  className="bg-white/[0.015] hover:bg-white/[0.035] rounded-xl border border-white/[0.04] hover:border-white/[0.1] transition-all overflow-hidden flex flex-col group cursor-pointer"
                 >
-                  <div className="relative aspect-[16/9] bg-[#000000] overflow-hidden border-b border-[#27272a]">
+                  <div className="relative aspect-[16/9] bg-[#000000] overflow-hidden">
                     {displayedImg && displayedImg.trim() !== '' ? (
                       <img
                         src={formatImageUrl(displayedImg)}
@@ -236,93 +235,36 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
 
       </div>
     
-      {/* DETAILED PROJECT MODAL VIEW (Mobile-Optimized & Sleek) */}
+      {/* DETAILED PROJECT MODAL VIEW (Horizontal Split: Image Left, Info Right) */}
       <AnimatePresence>
         {selectedProject && (
           <div 
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto"
           >
             <motion.div 
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl bg-[#141417] rounded-2xl border border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh]"
+              className="relative w-full max-w-5xl bg-[#111114] rounded-2xl border border-white/[0.08] shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 max-h-[86vh]"
             >
-              {/* Modal Top Sticky Header */}
-              <div className="flex items-center justify-between px-3 sm:px-5 py-2.5 sm:py-3 bg-[#18181c] border-b border-zinc-800 shrink-0 z-20">
-                <div className="flex items-center gap-2 min-w-0 pr-2">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-blue-600/20 text-blue-400 border border-blue-500/30 shrink-0">
-                    {selectedProject.categoryLabel || 'PROJE'}
-                  </span>
-                  {selectedProject.code && (
-                    <span className="text-[10px] sm:text-xs font-mono text-zinc-400 truncate">
-                      {selectedProject.code}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                  {selectedImages.length > 0 && (
-                    <button 
-                      type="button"
-                      onClick={() => setIsLightboxOpen(true)} 
-                      className="p-1.5 sm:p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-lg transition-colors border border-zinc-700"
-                      title="Tam Ekran Görüntüle"
-                    >
-                      <Maximize2 className="w-4 h-4" />
-                    </button>
-                  )}
-                  <button 
-                    type="button"
-                    onClick={() => setSelectedProject(null)} 
-                    className="p-1.5 sm:p-2 bg-zinc-800 hover:bg-red-500/20 hover:text-red-400 text-zinc-300 rounded-lg transition-colors border border-zinc-700"
-                    title="Kapat (ESC)"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Scrollable Body: Image + Info */}
-              <div className="overflow-y-auto flex-1 divide-y divide-zinc-800/80">
-                
-                {/* Hero Media Stage */}
-                <div className="relative aspect-[16/10] sm:aspect-[16/9] max-h-[360px] sm:max-h-[460px] w-full bg-[#08080a] overflow-hidden flex items-center justify-center">
+              {/* LEFT SIDE: Photo Stage */}
+              <div className="lg:col-span-6 bg-black/90 relative flex flex-col justify-between min-h-[240px] sm:min-h-[320px] lg:min-h-[480px] border-b lg:border-b-0 lg:border-r border-white/[0.06]">
+                <div className="relative flex-1 flex items-center justify-center overflow-hidden p-3 sm:p-5">
                   {selectedImages.length > 0 ? (
                     <>
-                      {/* Blurred backdrop glow */}
-                      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20 blur-2xl scale-110">
-                        <img 
-                          src={formatImageUrl(selectedImages[currentImageIndex])} 
-                          alt="" 
-                          className="w-full h-full object-cover" 
-                          onError={(e) => handleImageFallback(e, selectedImages[currentImageIndex])}
-                        />
-                      </div>
-                      
-                      {/* Main Center Image */}
                       <img 
                         src={formatImageUrl(selectedImages[currentImageIndex])} 
                         alt={selectedProject.name} 
                         onClick={() => setIsLightboxOpen(true)}
-                        className="relative max-w-full max-h-full object-contain z-10 drop-shadow-xl cursor-zoom-in p-1 sm:p-3" 
+                        className="max-w-full max-h-[300px] lg:max-h-[420px] object-contain cursor-zoom-in rounded" 
                         style={{ imageRendering: 'auto' }}
                         referrerPolicy="no-referrer"
                         onError={(e) => handleImageFallback(e, selectedImages[currentImageIndex])}
                       />
 
-                      {/* Photo Counter Pill */}
-                      {selectedImages.length > 1 && (
-                        <div className="absolute top-2.5 left-2.5 z-20 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-medium text-white border border-white/10 flex items-center gap-1.5 shadow-lg">
-                          <ImageIcon className="w-3 h-3 text-zinc-300" />
-                          <span>{currentImageIndex + 1} / {selectedImages.length}</span>
-                        </div>
-                      )}
-
-                      {/* Navigation Arrows for Multi-image */}
                       {selectedImages.length > 1 && (
                         <>
                           <button 
@@ -331,10 +273,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
                               e.stopPropagation(); 
                               setCurrentImageIndex((prev) => (prev === 0 ? selectedImages.length - 1 : prev - 1)); 
                             }}
-                            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 bg-black/75 hover:bg-zinc-800 text-white rounded-full transition-all z-20 backdrop-blur-md border border-white/10 hover:scale-105 active:scale-95"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-black/70 hover:bg-black/90 text-white rounded-full transition-colors border border-white/10"
                             title="Önceki Fotoğraf"
                           >
-                            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                            <ChevronLeft className="w-4 h-4" />
                           </button>
                           <button 
                             type="button"
@@ -342,183 +284,156 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenJoinModa
                               e.stopPropagation(); 
                               setCurrentImageIndex((prev) => (prev === selectedImages.length - 1 ? 0 : prev + 1)); 
                             }}
-                            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 bg-black/75 hover:bg-zinc-800 text-white rounded-full transition-all z-20 backdrop-blur-md border border-white/10 hover:scale-105 active:scale-95"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-black/70 hover:bg-black/90 text-white rounded-full transition-colors border border-white/10"
                             title="Sonraki Fotoğraf"
                           >
-                            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                            <ChevronRight className="w-4 h-4" />
                           </button>
                         </>
                       )}
+
+                      <button 
+                        type="button"
+                        onClick={() => setIsLightboxOpen(true)} 
+                        className="absolute top-3 right-3 p-2 bg-black/70 hover:bg-black/90 text-zinc-300 hover:text-white rounded-lg transition-colors border border-white/10"
+                        title="Tam Ekran Görüntüle"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                      </button>
                     </>
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-zinc-500 p-4 text-center">
-                      <ImageIcon className="w-8 h-8 sm:w-12 sm:h-12 mb-2 text-zinc-600" />
-                      <span className="text-xs sm:text-sm font-medium">Fotoğraf Bulunmuyor</span>
+                    <div className="w-full h-full flex items-center justify-center text-zinc-500 text-xs">
+                      Fotoğraf Bulunmuyor
                     </div>
                   )}
                 </div>
 
-                {/* Project Details Section */}
-                <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-6">
-                  
-                  {/* Title & Key Highlight Badges */}
+                {/* Thumbnail strip if multiple images */}
+                {selectedImages.length > 1 && (
+                  <div className="flex items-center gap-2 px-4 py-3 border-t border-white/[0.06] overflow-x-auto bg-black/60">
+                    {selectedImages.map((gImg, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setCurrentImageIndex(idx)}
+                        className={`w-14 aspect-video rounded overflow-hidden shrink-0 border transition-all ${
+                          idx === currentImageIndex
+                            ? 'border-blue-500 opacity-100'
+                            : 'border-white/10 opacity-50 hover:opacity-90'
+                        }`}
+                      >
+                        <img
+                          src={formatImageUrl(gImg)}
+                          alt={`Fotoğraf ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleImageFallback(e, gImg)}
+                          loading="lazy"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT SIDE: Clean Info */}
+              <div className="lg:col-span-6 p-5 sm:p-8 overflow-y-auto max-h-[52vh] lg:max-h-[86vh] flex flex-col justify-between space-y-6">
+                <div className="space-y-5">
+                  {/* Top Bar: Category & Close */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-[11px] font-medium tracking-wider uppercase text-blue-400/90">
+                      <span>{selectedProject.categoryLabel || 'PROJE'}</span>
+                      {selectedProject.code && (
+                        <>
+                          <span className="text-zinc-600">·</span>
+                          <span className="text-zinc-400 font-mono">{selectedProject.code}</span>
+                        </>
+                      )}
+                    </div>
+                    <button 
+                      type="button"
+                      onClick={() => setSelectedProject(null)} 
+                      className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/[0.06] rounded-lg transition-colors cursor-pointer"
+                      title="Kapat (ESC)"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Title & Inline Metadata */}
                   <div className="space-y-2">
-                    <h2 className="text-base sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight">
+                    <h2 className="text-xl sm:text-2xl font-bold text-white leading-tight">
                       {selectedProject.name}
                     </h2>
-
-                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
                       {selectedProject.status && (
-                        <span className="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700">
-                          {selectedProject.status}
-                        </span>
-                      )}
-                      {(selectedProject.achievement || selectedProject.featured) && (
-                        <span className="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
-                          <Award className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          <span>{selectedProject.achievement || selectedProject.featured}</span>
-                        </span>
+                        <span>{selectedProject.status}</span>
                       )}
                       {selectedProject.competition && (
-                        <span className="px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30">
-                          {selectedProject.competition}
-                        </span>
+                        <span>· {selectedProject.competition}</span>
+                      )}
+                      {(selectedProject.achievement || selectedProject.featured) && (
+                        <span className="text-amber-300/90">· {selectedProject.achievement || selectedProject.featured}</span>
                       )}
                     </div>
                   </div>
 
-                  {/* Project Summary / About */}
-                  <div className="space-y-1.5 sm:space-y-2">
-                    <h3 className="text-xs sm:text-sm font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-zinc-400" /> Proje Hakkında
-                    </h3>
-                    <p className="text-zinc-300 leading-relaxed whitespace-pre-wrap text-[11px] sm:text-sm bg-[#18181c] p-3 sm:p-4 rounded-xl border border-zinc-800">
-                      {selectedProject.fullDesc || selectedProject.shortDesc}
-                    </p>
-                  </div>
+                  {/* Description */}
+                  <p className="text-zinc-300 leading-relaxed whitespace-pre-wrap text-xs sm:text-sm">
+                    {selectedProject.fullDesc || selectedProject.shortDesc}
+                  </p>
 
-                  {/* Project Story (if present) */}
+                  {/* Story (if present) */}
                   {selectedProject.story && (
-                    <div className="space-y-1.5 sm:space-y-2">
-                      <h3 className="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-amber-400" /> Geliştirme Hikayesi
-                      </h3>
-                      <p className="text-zinc-300 leading-relaxed whitespace-pre-wrap text-[11px] sm:text-sm italic bg-amber-500/5 p-3 sm:p-4 rounded-xl border border-amber-500/20">
+                    <div className="border-l-2 border-white/15 pl-3.5 py-0.5 space-y-1">
+                      <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold block">
+                        Geliştirme Hikayesi
+                      </span>
+                      <p className="text-zinc-400 leading-relaxed whitespace-pre-wrap text-xs italic">
                         {selectedProject.story}
                       </p>
                     </div>
                   )}
 
-                  {/* Two-Column Info Cards (Specs & General Info) */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                    {/* General Info Card */}
-                    <div className="bg-[#18181c] rounded-xl border border-zinc-800 p-3 sm:p-4 space-y-2.5">
-                      <h3 className="text-zinc-200 font-bold text-xs sm:text-sm border-b border-zinc-800 pb-1.5">
-                        Proje Bilgileri
-                      </h3>
-                      <div className="space-y-2 text-[11px] sm:text-xs">
-                        {selectedProject.categoryLabel && (
-                          <div className="flex justify-between items-start gap-2">
-                            <span className="text-zinc-400 shrink-0">Kategori:</span>
-                            <span className="text-zinc-200 font-semibold text-right">{selectedProject.categoryLabel}</span>
-                          </div>
-                        )}
-                        {selectedProject.code && (
-                          <div className="flex justify-between items-start gap-2">
-                            <span className="text-zinc-400 shrink-0">Kod / Yıl:</span>
-                            <span className="text-zinc-200 font-semibold text-right">{selectedProject.code}</span>
-                          </div>
-                        )}
-                        {selectedProject.competition && (
-                          <div className="flex justify-between items-start gap-2">
-                            <span className="text-zinc-400 shrink-0">Yarışma:</span>
-                            <span className="text-blue-300 font-semibold text-right">{selectedProject.competition}</span>
-                          </div>
-                        )}
-                        {selectedProject.status && (
-                          <div className="flex justify-between items-start gap-2">
-                            <span className="text-zinc-400 shrink-0">Durum:</span>
-                            <span className="text-zinc-200 font-semibold text-right">{selectedProject.status}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Technical Specs Card */}
-                    {selectedProject.specs && selectedProject.specs.length > 0 && (
-                      <div className="bg-[#18181c] rounded-xl border border-zinc-800 p-3 sm:p-4 space-y-2.5">
-                        <h3 className="text-zinc-200 font-bold text-xs sm:text-sm border-b border-zinc-800 pb-1.5">
-                          Teknik Özellikler
-                        </h3>
-                        <div className="space-y-2 text-[11px] sm:text-xs">
-                          {selectedProject.specs.map((spec: any, i: number) => (
-                            <div key={i} className="flex justify-between items-start gap-2">
-                              <span className="text-zinc-400 shrink-0">{spec.label || `Özellik ${i+1}`}:</span>
-                              <span className="text-zinc-100 font-bold text-right break-words">{spec.value}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Thumbnail Gallery (if multiple images) */}
-                  {selectedImages.length > 1 && (
+                  {/* Specs Table (Hairline rows, zero boxes) */}
+                  {selectedProject.specs && selectedProject.specs.length > 0 && (
                     <div className="space-y-2 pt-1">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-xs sm:text-sm font-bold text-zinc-200 flex items-center gap-1.5">
-                          <ImageIcon className="w-3.5 h-3.5 text-zinc-400" />
-                          Fotoğraflar ({selectedImages.length})
-                        </h3>
-                        <span className="text-[10px] sm:text-xs text-zinc-500">
-                          Seçmek için tıklayın
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-                        {selectedImages.map((gImg, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setCurrentImageIndex(idx)}
-                            className={`aspect-video rounded-lg overflow-hidden bg-black border transition-all relative ${idx === currentImageIndex ? 'border-blue-500 ring-2 ring-blue-500/50 scale-[1.02]' : 'border-zinc-800 opacity-70 hover:opacity-100'}`}
-                          >
-                            <img
-                              src={formatImageUrl(gImg)}
-                              alt={`Fotoğraf ${idx + 1}`}
-                              className="w-full h-full object-cover"
-                              referrerPolicy="no-referrer"
-                              onError={(e) => handleImageFallback(e, gImg)}
-                              loading="lazy"
-                            />
-                          </button>
+                      <h3 className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                        Teknik Özellikler
+                      </h3>
+                      <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+                        {selectedProject.specs.map((spec: any, i: number) => (
+                          <div key={i} className="flex justify-between items-start gap-4 py-2 text-xs">
+                            <span className="text-zinc-400 shrink-0">{spec.label || `Özellik ${i+1}`}</span>
+                            <span className="text-zinc-100 font-medium text-right break-words">{spec.value}</span>
+                          </div>
                         ))}
                       </div>
                     </div>
                   )}
+                </div>
 
-                  {/* Bottom Action Buttons */}
-                  <div className="pt-2 flex items-center justify-between gap-3 border-t border-zinc-800">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedProject(null);
-                        onOpenJoinModal();
-                      }}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
-                    >
-                      <span>Topluluğa Katıl</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
+                {/* Bottom Action Buttons */}
+                <div className="pt-4 flex items-center justify-between gap-3 border-t border-white/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedProject(null);
+                      onOpenJoinModal();
+                    }}
+                    className="px-4 py-2 bg-[#0d3b8c] hover:bg-[#154eb8] text-white rounded text-xs font-medium tracking-wider uppercase transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>Topluluğa Katıl</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setSelectedProject(null)}
-                      className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                    >
-                      Kapat
-                    </button>
-                  </div>
-
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(null)}
+                    className="px-4 py-2 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded text-xs font-medium transition-colors cursor-pointer"
+                  >
+                    Kapat
+                  </button>
                 </div>
               </div>
             </motion.div>

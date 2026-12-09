@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-import { Newspaper, ExternalLink, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { PRESS_DATA } from '../data/mockData';
 import { PressItem } from '../types';
 
@@ -77,7 +77,7 @@ export const AnnouncementsSection: React.FC = () => {
                 placeholder="Haberlerde ara..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#18181b] border border-[#27272a] rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full bg-white/[0.03] border border-white/[0.08] rounded-lg pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500/60 transition-colors"
               />
             </div>
           </div>
@@ -86,8 +86,7 @@ export const AnnouncementsSection: React.FC = () => {
         {loading ? (
           <div className="text-center py-20 text-[#94A3B8] text-sm">Haberler yükleniyor...</div>
         ) : filteredItems.length === 0 ? (
-          <div className="text-center py-16 bg-[#18181b] rounded-2xl border border-[#27272a] p-8 space-y-2 max-w-md mx-auto">
-            <Newspaper className="w-10 h-10 text-zinc-600 mx-auto mb-2" />
+          <div className="text-center py-16 bg-white/[0.015] rounded-xl border border-white/[0.04] p-8 space-y-2 max-w-md mx-auto">
             <h3 className="text-base font-bold text-white">Haber Bulunamadı</h3>
             <p className="text-xs text-[#94A3B8]">Farklı bir arama kelimesi deneyebilirsiniz.</p>
           </div>
@@ -109,7 +108,7 @@ export const AnnouncementsSection: React.FC = () => {
                       e.preventDefault();
                     }
                   }}
-                  className={`group bg-[#18181b] rounded-2xl border border-[#27272a] hover:border-blue-500/60 overflow-hidden transition-all duration-300 flex flex-col justify-between shadow-lg hover:shadow-black/70 ${
+                  className={`group bg-white/[0.015] hover:bg-white/[0.035] rounded-xl border border-white/[0.04] hover:border-white/[0.1] overflow-hidden transition-all duration-300 flex flex-col justify-between ${
                     hasUrl ? 'cursor-pointer' : 'cursor-default'
                   }`}
                 >

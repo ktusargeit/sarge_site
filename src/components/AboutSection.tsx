@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../lib/firebase';
 import { getCachedDoc } from '../lib/firebaseCache';
-import { doc, getDoc } from 'firebase/firestore';
-import { Target, Compass, Award, CheckCircle2, ChevronRight, Layers } from 'lucide-react';
 
 export const AboutSection: React.FC = () => {
   const [aboutTeams, setAboutTeams] = useState<any[]>([]);
@@ -47,56 +45,38 @@ export const AboutSection: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
             
             {/* Card 1: Amacımız */}
-            <div className="bg-[#18181b] p-4 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] space-y-2.5 sm:space-y-4 relative group">
+            <div className="bg-white/[0.015] hover:bg-white/[0.03] p-5 sm:p-8 rounded-xl border border-white/[0.04] space-y-2.5 sm:space-y-4 relative group transition-colors">
               <h3 className="text-base sm:text-lg font-bold text-white font-display">Amacımız</h3>
               <p className="text-[11px] sm:text-sm text-[#94A3B8] leading-relaxed">
                 Üniversitemiz bünyesindeki mühendislik ve fen bilimleri öğrencilerine savunma sanayii ve ileri teknoloji standartlarında atölye imkânı sağlamak, Ar-Ge kültürünü aşılamak ve projelerini hayata geçirmelerine olanak tanımaktır.
               </p>
-              <ul className="space-y-1.5 sm:space-y-2 pt-2 border-t border-[#27272a] text-[11px] sm:text-xs text-[#CBD5E1]">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-300 shrink-0" />
-                  <span>Teorik bilginin pratik üretime dönüşmesi</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-zinc-300 shrink-0" />
-                  <span>Teknofest ve uluslararası yarışmalara katılım</span>
-                </li>
+              <ul className="space-y-1.5 sm:space-y-2 pt-2 border-t border-white/[0.05] text-[11px] sm:text-xs text-[#CBD5E1]">
+                <li>Teorik bilginin pratik üretime dönüşmesi</li>
+                <li>Teknofest ve uluslararası yarışmalara katılım</li>
               </ul>
             </div>
 
             {/* Card 2: Misyonumuz */}
-            <div className="bg-[#18181b] p-6 sm:p-8 rounded-2xl border border-[#27272a] space-y-4 relative group">
+            <div className="bg-white/[0.015] hover:bg-white/[0.03] p-6 sm:p-8 rounded-xl border border-white/[0.04] space-y-4 relative group transition-colors">
               <h3 className="text-lg font-bold text-white font-display">Misyonumuz</h3>
               <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
                 Yerli ve milli üretim bilincini benimsemiş, etik değerlere bağlı, analitik düşünebilen ve inovatif çözümler üretebilen nitelikli mühendisler ve liderler yetiştirmektir.
               </p>
-              <ul className="space-y-2 pt-2 border-t border-[#27272a] text-xs text-[#CBD5E1]">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-zinc-300 shrink-0" />
-                  <span>Yüksek mühendislik etiği ve liderlik yeteneği</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-zinc-300 shrink-0" />
-                  <span>Bağımsız Ar-Ge ve yerlileştirme kültürü</span>
-                </li>
+              <ul className="space-y-2 pt-2 border-t border-white/[0.05] text-xs text-[#CBD5E1]">
+                <li>Yüksek mühendislik etiği ve liderlik yeteneği</li>
+                <li>Bağımsız Ar-Ge ve yerlileştirme kültürü</li>
               </ul>
             </div>
 
             {/* Card 3: Vizyonumuz */}
-            <div className="bg-[#18181b] p-6 sm:p-8 rounded-2xl border border-[#27272a] space-y-4 relative group">
+            <div className="bg-white/[0.015] hover:bg-white/[0.03] p-6 sm:p-8 rounded-xl border border-white/[0.04] space-y-4 relative group transition-colors">
               <h3 className="text-lg font-bold text-white font-display">Vizyonumuz</h3>
               <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
                 Karadeniz Teknik Üniversitesi'ni öğrenci tabanlı havacılık, roketçilik ve otonom sistemler araştırmalarında Türkiye’nin ve bölgenin en saygın teknoloji merkezi konumuna getirmektir.
               </p>
-              <ul className="space-y-2 pt-2 border-t border-[#27272a] text-xs text-[#CBD5E1]">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-zinc-300 shrink-0" />
-                  <span>SARGE EXPO ile sanayi-üniversite buluşması</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-zinc-300 shrink-0" />
-                  <span>Patentli öğrenci buluşları ve spin-off girişimler</span>
-                </li>
+              <ul className="space-y-2 pt-2 border-t border-white/[0.05] text-xs text-[#CBD5E1]">
+                <li>SARGE EXPO ile sanayi-üniversite buluşması</li>
+                <li>Patentli öğrenci buluşları ve spin-off girişimler</li>
               </ul>
             </div>
 

@@ -29,7 +29,7 @@ export const SargeLogo: React.FC<{ className?: string; size?: number; showText?:
   return (
     <div className={`inline-flex items-center gap-2.5 ${className}`}>
       <div
-        className="relative bg-black border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden shrink-0 shadow-md"
+        className="relative flex items-center justify-center overflow-hidden shrink-0"
         style={{ width: size, height: size }}
       >
         {logoUrl ? (

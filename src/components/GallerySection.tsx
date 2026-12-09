@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { GALLERY_ITEMS } from '../data/mockData';
 import { GalleryItem } from '../types';
-import { Image as ImageIcon, X, MapPin, Calendar, Maximize2, Shield, Wrench, Sparkles } from 'lucide-react';
+import { X, MapPin, Calendar, Maximize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -41,9 +41,9 @@ export const GallerySection: React.FC = () => {
 
   const categories = [
     { id: 'all', label: 'Tüm Galeri' },
-    { id: 'atolye', label: 'Atölye & Üretim Fotoğrafları', icon: Wrench },
-    { id: 'expo', label: 'SARGE EXPO Fotoğrafları', icon: Sparkles },
-    { id: 'saha', label: 'Saha & Test Fotoğrafları', icon: Shield },
+    { id: 'atolye', label: 'Atölye & Üretim Fotoğrafları' },
+    { id: 'expo', label: 'SARGE EXPO Fotoğrafları' },
+    { id: 'saha', label: 'Saha & Test Fotoğrafları' },
   ];
 
   const filteredItems = activeCategory === 'all'
@@ -76,17 +76,17 @@ export const GallerySection: React.FC = () => {
         </div>
 
         {/* Category Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           {categories.map((cat) => {
             const isActive = activeCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
+                className={`px-4 py-2 rounded text-[11px] sm:text-xs font-medium tracking-wider uppercase transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#102040] hover:bg-[#183060] text-white shadow-md shadow-black/40 border border-[#234580]'
-                    : 'bg-[#18181b] text-[#94A3B8] hover:text-white hover:bg-[#27272a] border border-[#27272a]'
+                    ? 'bg-[#0d3b8c] text-white'
+                    : 'bg-white/[0.03] text-[#94A3B8] hover:text-white hover:bg-white/[0.07]'
                 }`}
               >
                 <span>{cat.label}</span>
@@ -97,8 +97,7 @@ export const GallerySection: React.FC = () => {
 
         {/* Photos Masonry/Grid Layout */}
         {filteredItems.length === 0 ? (
-          <div className="text-center py-12 sm:py-20 bg-[#18181b] rounded-xl sm:rounded-3xl border border-[#27272a]">
-            <ImageIcon className="w-8 h-8 sm:w-12 sm:h-12 text-[#334155] mx-auto mb-2 sm:mb-4" />
+          <div className="text-center py-12 sm:py-20 bg-white/[0.015] rounded-xl border border-white/[0.04]">
             <h3 className="text-[#94A3B8] font-medium text-sm sm:text-lg">Bu kategoride henüz fotoğraf bulunmuyor</h3>
             <p className="text-[#64748B] text-xs sm:text-sm mt-1 sm:mt-2">Admin panelinden yeni fotoğraflar ekleyebilirsiniz.</p>
           </div>
@@ -114,7 +113,7 @@ export const GallerySection: React.FC = () => {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.25 }}
                   onClick={() => setSelectedPhoto(item)}
-                  className="group relative rounded-2xl bg-[#18181b] border border-[#27272a] hover:border-zinc-500/40 overflow-hidden cursor-pointer shadow-lg aspect-[4/3]"
+                  className="group relative rounded-xl bg-white/[0.015] border border-white/[0.04] hover:border-white/[0.1] overflow-hidden cursor-pointer aspect-[4/3] transition-colors"
                 >
                 <img
                   src={formatImageUrl(item.imageUrl)}

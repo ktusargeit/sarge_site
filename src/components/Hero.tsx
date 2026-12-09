@@ -5,8 +5,7 @@ import { db } from '../lib/firebase';
 import { getCachedDoc } from '../lib/firebaseCache';
 import { doc, getDoc } from 'firebase/firestore';
 import { 
-  Shield, ArrowRight, Award, ChevronRight, Cpu, Calendar, Users, Rocket, Plane, 
-  Sparkles, CheckCircle2, Trophy, Image as ImageIcon
+  ArrowRight, ChevronRight
 } from 'lucide-react';
 import { BackgroundMedia, parseBackgroundMedia, isVideoMedia } from './BackgroundMedia';
 import { formatImageUrl, handleImageFallback } from '../lib/mediaUtils';
@@ -35,9 +34,9 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
   });
   const [heroBgError, setHeroBgError] = useState(false);
   const [statsData, setStatsData] = useState([
-    { id: '1', value: '2', label: 'Büyük Ulusal & Uluslararası Başarı', icon: Trophy, color: 'text-amber-400' },
-    { id: '3', value: '120+', label: 'Aktif Mühendis Adayı', icon: Users, color: 'text-zinc-200' },
-    { id: '4', value: '800+', label: 'Saat Başarılı Test Uçuşu', icon: Plane, color: 'text-zinc-200' }
+    { id: '1', value: '2', label: 'Büyük Ulusal & Uluslararası Başarı' },
+    { id: '3', value: '120+', label: 'Aktif Mühendis Adayı' },
+    { id: '4', value: '800+', label: 'Saat Başarılı Test Uçuşu' }
   ]);
 
   useEffect(() => {
@@ -103,14 +102,8 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
 
         const stSnap = await getCachedDoc('content', 'homepage_stats');
         if (stSnap.exists() && stSnap.data().stats) {
-          // Merge icons/colors back since we don't store react components in JSON
           const stData = stSnap.data().stats.filter((s: any) => s.id !== '2');
-          const mergedStats = stData.map((s: any, i: number) => ({
-            ...s,
-            icon: statsData[i]?.icon || Trophy,
-            color: statsData[i]?.color || 'text-white'
-          }));
-          setStatsData(mergedStats);
+          setStatsData(stData);
         }
       } catch (err) {
         console.warn(err);
@@ -131,102 +124,88 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
   
 
   return (
-    <div className="bg-[#09090b] text-[#E2E8F0] py-4 sm:py-8 lg:py-14 px-3 sm:px-6 lg:px-8 font-sans space-y-6 sm:space-y-16">
-      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-16">
+    <div className="bg-[#09090b] text-[#E2E8F0] font-sans">
+      {/* Full-Bleed Hero Section */}
+      <section className="relative w-full min-h-[100svh] flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-b from-[#0b1322] via-[#111a2c] to-[#09090b] px-4">
+        {heroBannerBg && heroBannerBg.trim() !== '' && (
+          <BackgroundMedia url={heroBannerBg} alt="KTÜ SARGE" gradientOverlay={false} />
+        )}
 
-        {/* Hero Section - High Impact Aerospace Aesthetic */}
-        <div className="relative bg-[#18181b] border border-[#27272a] rounded-xl sm:rounded-3xl p-4 sm:p-12 lg:p-20 overflow-hidden shadow-2xl flex flex-col items-center justify-center text-center min-h-[220px] sm:min-h-[480px]">
-          {heroBannerBg && heroBannerBg.trim() !== '' && (
-            <BackgroundMedia url={heroBannerBg} alt="KTÜ SARGE" />
-          )}
+        {/* Atmospheric vignette & seamless bottom fade */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-[#09090b] pointer-events-none select-none" />
 
-          <div className="relative z-10 max-w-4xl space-y-3 sm:space-y-8 flex flex-col items-center w-full">
-            
-            {/* Main Headline */}
-            <div className="space-y-2 sm:space-y-5 flex flex-col items-center w-full">
-              <h1 className="flex flex-col items-center gap-1 sm:gap-3 w-full">
-                <span className="text-2xl xs:text-3xl sm:text-6xl md:text-7xl lg:text-[100px] font-black tracking-tight sm:tracking-tighter text-white font-sans uppercase leading-tight sm:leading-none drop-shadow-2xl max-w-full break-words">
-                  KTÜ SARGE
-                </span>
-                <span className="text-[10px] xs:text-xs sm:text-base lg:text-lg font-medium text-[#94A3B8] tracking-wider sm:tracking-[0.25em] uppercase max-w-full">
-                  Geleceğin Savunma Teknolojileri
-                </span>
-              </h1>
-              <p className="text-[11px] sm:text-sm lg:text-base text-[#94A3B8] leading-relaxed max-w-2xl font-normal sm:font-medium tracking-normal sm:tracking-wide px-1 sm:px-0">
-                Karadeniz Teknik Üniversitesi bünyesinde; havacılık, savunma sanayii ve otonom sistemler alanında milli mühendislik vizyonuyla çalışan bağımsız Ar-Ge ve inovasyon merkezi.
+        {/* Centered Headline + Single Primary CTA */}
+        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center space-y-5 sm:space-y-6">
+          <h1 className="flex flex-col items-center w-full">
+            <span className="text-3xl xs:text-4xl sm:text-6xl md:text-7xl lg:text-[100px] font-black tracking-tight sm:tracking-tighter text-white font-sans uppercase leading-tight sm:leading-none drop-shadow-2xl max-w-full break-words">
+              KTÜ SARGE
+            </span>
+            <span className="text-[11px] sm:text-sm lg:text-base font-medium text-white/75 tracking-[0.22em] uppercase mt-2 sm:mt-3">
+              Geleceğin Savunma Teknolojileri
+            </span>
+          </h1>
+
+          <button
+            onClick={() => setActiveTab('projects')}
+            className="mt-2 px-6 py-2.5 rounded bg-[#0d3b8c] hover:bg-[#154eb8] text-white text-[11px] sm:text-xs font-medium tracking-[0.1em] uppercase transition-colors cursor-pointer"
+          >
+            PROJELERİMİZ
+          </button>
+        </div>
+      </section>
+
+      {/* Content Below the Fold - Subtle, low-contrast grouped layout */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24 space-y-16 sm:space-y-24">
+
+        {/* Intro & Vision / Mission */}
+        <div className="space-y-8 sm:space-y-10">
+          <p className="text-xs sm:text-base text-[#94A3B8] leading-relaxed max-w-3xl font-normal">
+            Karadeniz Teknik Üniversitesi bünyesinde; havacılık, savunma sanayii ve otonom sistemler alanında milli mühendislik vizyonuyla çalışan bağımsız Ar-Ge ve inovasyon merkezi.
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+            <div className="bg-white/[0.015] hover:bg-white/[0.03] border border-white/[0.04] p-6 sm:p-9 rounded-xl transition-colors">
+              <h3 className="text-base sm:text-lg font-bold text-white mb-2.5">
+                Vizyonumuz
+              </h3>
+              <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                {visionMission.vision}
               </p>
             </div>
-
-            {/* Action Buttons - Compact on mobile, standard on desktop */}
-            <div className="pt-1 sm:pt-3 flex flex-wrap gap-2 sm:gap-4 items-center justify-center">
-              <button
-                onClick={() => setActiveTab('teams')}
-                className="px-4 sm:px-7 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-[#1d4ed8] hover:bg-[#2563eb] text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 shadow-md shadow-blue-900/40 hover:shadow-blue-900/60 border border-blue-400/40 cursor-pointer active:scale-95"
-              >
-                <span>BİZE KATILIN</span>
-              </button>
-
-              <button
-                onClick={() => setActiveTab('projects')}
-                className="px-4 sm:px-7 py-2 sm:py-3 rounded-lg sm:rounded-xl bg-[#0e1d38] hover:bg-[#162d55] text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 border border-[#234b82] hover:border-[#3b75c4] shadow-sm shadow-black/40 cursor-pointer active:scale-95 group"
-              >
-                <span>PROJELERİMİZİ İNCELEYİN</span>
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-300 group-hover:translate-x-0.5 transition-transform" />
-              </button>
+            <div className="bg-white/[0.015] hover:bg-white/[0.03] border border-white/[0.04] p-6 sm:p-9 rounded-xl transition-colors">
+              <h3 className="text-base sm:text-lg font-bold text-white mb-2.5">
+                Misyonumuz
+              </h3>
+              <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                {visionMission.mission}
+              </p>
             </div>
-
-          </div>
-        </div>
-
-        {/* Vision & Mission */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
-          <div className="bg-[#18181b] p-3.5 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] hover:border-zinc-500/40 transition-colors">
-            <h3 className="text-sm sm:text-lg font-bold text-white mb-1.5 sm:mb-3">
-              Vizyonumuz
-            </h3>
-            <p className="text-[11px] sm:text-sm text-[#94A3B8] leading-relaxed">
-              {visionMission.vision}
-            </p>
-          </div>
-          <div className="bg-[#18181b] p-3.5 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] hover:border-zinc-500/40 transition-colors">
-            <h3 className="text-sm sm:text-lg font-bold text-white mb-1.5 sm:mb-3">
-              Misyonumuz
-            </h3>
-            <p className="text-[11px] sm:text-sm text-[#94A3B8] leading-relaxed">
-              {visionMission.mission}
-            </p>
           </div>
         </div>
 
         {/* Wall of Fame - Başarılarımız */}
-        <div className="space-y-3 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-3 pb-2 sm:pb-3 border-b border-[#27272a]">
-            <div>
-              <h2 className="text-base sm:text-2xl font-extrabold text-white">
-                Dereceler & Finalistlik
-              </h2>
-            </div>
+        <div className="space-y-6 sm:space-y-8">
+          <div className="flex items-end justify-between pb-3 border-b border-white/[0.06]">
+            <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
+              Dereceler & Finalistlik
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {spotlights.map((ach, i) => (
               <div
                 key={i}
-                className="bg-[#18181b] p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-[#27272a] space-y-2 sm:space-y-4 hover:border-amber-500/40 transition-all flex flex-col justify-between"
+                className="bg-white/[0.015] hover:bg-white/[0.03] border border-white/[0.04] p-5 sm:p-7 rounded-xl space-y-2.5 transition-colors flex flex-col justify-between"
               >
-                <div className="space-y-1 sm:space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] sm:text-xs font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 sm:py-1 rounded-full border border-amber-500/20">
-                      {ach.year}
-                    </span>
-                    <span className="text-[10px] sm:text-xs font-medium text-[#94A3B8]">
-                      {ach.rank}
-                    </span>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] font-medium">
+                    <span className="text-blue-400/85 tracking-wider">{ach.year}</span>
+                    <span className="text-[#94A3B8]">{ach.rank}</span>
                   </div>
-                  <h3 className="text-xs sm:text-lg font-bold text-white">
+                  <h3 className="text-sm sm:text-lg font-bold text-white">
                     {ach.title}
                   </h3>
-                  <p className="text-[11px] sm:text-sm text-[#94A3B8] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
                     {ach.desc}
                   </p>
                 </div>
@@ -236,26 +215,26 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
         </div>
 
         {/* Featured Projects Grid */}
-        <div className="space-y-3 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-3 pb-2 sm:pb-3 border-b border-[#27272a]">
+        <div className="space-y-6 sm:space-y-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2 pb-3 border-b border-white/[0.06]">
             <div>
-              <h2 className="text-base sm:text-2xl font-extrabold text-white">
+              <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
                 Öne Çıkan Projelerimiz
               </h2>
-              <p className="text-[10px] sm:text-sm text-[#94A3B8] mt-0.5 sm:mt-1">
+              <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
                 Kulübümüz bünyesinde geliştirilen savunma, havacılık ve yapay zeka projeleri.
               </p>
             </div>
             <button
               onClick={() => setActiveTab('projects')}
-              className="text-[10px] sm:text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1 group font-sans cursor-pointer self-end sm:self-auto"
+              className="text-[11px] sm:text-xs font-medium tracking-wider uppercase text-white/70 hover:text-white flex items-center gap-1 group cursor-pointer transition-colors"
             >
-              <span>TÜM PROJELERİ GÖR</span>
-              <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-0.5 transition-transform" />
+              <span>Tüm Projeleri Gör</span>
+              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {(() => {
               const featured = projectsData.filter((p) => p.isFeatured);
               const listToDisplay = featured.length > 0 ? featured : projectsData;
@@ -281,9 +260,9 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
                         setActiveTab('projects');
                       }
                     }}
-                    className="bg-[#18181b] border border-[#27272a] rounded-xl sm:rounded-2xl overflow-hidden hover:border-[#234580] transition-all flex flex-col justify-between group cursor-pointer shadow-md hover:shadow-black/50"
+                    className="bg-white/[0.015] hover:bg-white/[0.035] border border-white/[0.04] hover:border-white/[0.1] rounded-xl overflow-hidden transition-all flex flex-col justify-between group cursor-pointer"
                   >
-                    <div className="aspect-video w-full overflow-hidden bg-black/60 relative">
+                    <div className="aspect-video w-full overflow-hidden bg-black/50 relative">
                       {projectImg && projectImg.trim() !== '' ? (
                         <img
                           src={formatImageUrl(projectImg)}
@@ -295,23 +274,23 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0e1d38] via-[#091326] to-[#14264d]">
-                          <Rocket className="w-6 h-6 sm:w-10 sm:h-10 text-blue-400/40" />
+                          <span className="text-xs font-semibold tracking-widest uppercase text-white/30">KTÜ SARGE</span>
                         </div>
                       )}
                     </div>
                     
-                    <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between space-y-2.5 sm:space-y-4">
-                      <div className="space-y-1 sm:space-y-2">
-                        <h3 className="text-xs sm:text-base font-bold text-white group-hover:text-blue-400 transition-colors">
+                    <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                      <div className="space-y-1.5">
+                        <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-blue-400 transition-colors">
                           {proj.name}
                         </h3>
-                        <p className="text-[10px] sm:text-sm text-[#94A3B8] line-clamp-2 leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[#94A3B8] line-clamp-2 leading-relaxed">
                           {proj.shortDesc || proj.fullDesc}
                         </p>
                       </div>
-                      <div className="pt-2 border-t border-[#27272a]/80 flex items-center justify-between text-[10px] sm:text-xs font-bold text-slate-300 group-hover:text-white">
+                      <div className="pt-2 flex items-center justify-between text-[11px] sm:text-xs font-medium text-white/60 group-hover:text-white transition-colors">
                         <span>Detayları İncele</span>
-                        <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>
                   </div>

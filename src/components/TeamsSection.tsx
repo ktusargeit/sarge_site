@@ -3,8 +3,7 @@ import { getCachedDoc } from '../lib/firebaseCache';
 import { 
   X, 
   ExternalLink, 
-  ArrowRight,
-  Sparkles
+  ArrowRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { TeamItem, SocialUnitInfo, ExpoUnitInfo } from '../types';
@@ -246,45 +245,45 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({ onNavigateToExpo }) 
   };
 
   return (
-    <section id="teams" className="py-6 sm:py-16 bg-[#09090b] text-[#E2E8F0] font-sans min-h-screen">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-8 sm:space-y-16">
-        
-        {/* Top Banner: SARGE Ailesine Katılın */}
-        <div className="relative rounded-xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-[#0e1e3d] via-[#091326] to-[#14264d] border border-[#234580]/70 p-5 sm:p-12 md:p-16 text-center shadow-2xl shadow-black/60 min-h-[220px] sm:min-h-[340px] flex flex-col items-center justify-center">
-          {teamsBannerBg && teamsBannerBg.trim() !== '' && (
-            <BackgroundMedia url={teamsBannerBg} alt="SARGE Ailesine Katılın" />
-          )}
+    <section id="teams" className="bg-[#09090b] text-[#E2E8F0] font-sans min-h-screen">
+      {/* Full-Bleed Top Banner: SARGE Ailesine Katılın */}
+      <div className="relative w-full min-h-[52vh] sm:min-h-[65vh] flex flex-col items-center justify-center text-center overflow-hidden bg-gradient-to-b from-[#0b1322] via-[#111a2c] to-[#09090b] px-4 py-16">
+        {teamsBannerBg && teamsBannerBg.trim() !== '' && (
+          <BackgroundMedia url={teamsBannerBg} alt="SARGE Ailesine Katılın" gradientOverlay={false} />
+        )}
 
-          <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
+        {/* Dark atmospheric overlay for crisp text legibility */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-[#09090b] pointer-events-none select-none" />
 
-          <div className="relative z-10 max-w-3xl mx-auto space-y-2 sm:space-y-4">
-            <h1 className="text-xl xs:text-2xl sm:text-5xl font-black text-white tracking-tight drop-shadow-lg">
-              SARGE Ailesine Katılın!
-            </h1>
+        <div className="relative z-10 max-w-3xl mx-auto space-y-3 sm:space-y-4">
+          <h1 className="text-2xl xs:text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight drop-shadow-xl">
+            SARGE Ailesine Katılın!
+          </h1>
 
-            <p className="text-[11px] sm:text-base lg:text-lg text-slate-200 leading-relaxed font-normal drop-shadow">
-              Karadeniz Teknik Üniversitesi bünyesinde geleceğin savunma teknolojilerini, insansız sistemlerini ve büyük organizasyonlarını birlikte inşa ediyoruz. Mühendislik takımlarımızda veya sosyal birimimizde yerinizi alarak bu büyük ailenin bir parçası olun.
-            </p>
-          </div>
+          <p className="text-xs sm:text-base lg:text-lg text-white/80 leading-relaxed font-normal drop-shadow max-w-2xl mx-auto">
+            Karadeniz Teknik Üniversitesi bünyesinde geleceğin savunma teknolojilerini, insansız sistemlerini ve büyük organizasyonlarını birlikte inşa ediyoruz. Mühendislik takımlarımızda veya sosyal birimimizde yerinizi alarak bu büyük ailenin bir parçası olun.
+          </p>
         </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12 sm:space-y-16">
 
         {/* BÖLÜM 1: TAKIMLARIMIZ */}
-        <div className="space-y-3 sm:space-y-8">
-          <div className="border-b border-[#27272a] pb-2 sm:pb-4">
+        <div className="space-y-4 sm:space-y-8">
+          <div className="border-b border-white/[0.06] pb-2 sm:pb-4">
             <h2 className="text-base sm:text-3xl font-extrabold text-white tracking-tight">
               Takımlarımız
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {teams.map((team, index) => {
               const isOpen = team.isOpen !== false;
               return (
                 <div 
                   key={team.id || index}
                   onClick={() => setSelectedTeam(team)}
-                  className="group relative bg-[#18181b] p-3.5 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] hover:border-zinc-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden cursor-pointer hover:shadow-xl hover:shadow-black/50 min-h-[140px] sm:min-h-[220px]"
+                  className="group relative bg-white/[0.015] hover:bg-white/[0.035] p-4 sm:p-8 rounded-xl border border-white/[0.04] hover:border-white/[0.1] transition-all duration-200 flex flex-col justify-between overflow-hidden cursor-pointer min-h-[140px] sm:min-h-[220px]"
                 >
                   {/* Team background logo watermark */}
                   <div className="absolute -right-4 sm:-right-6 top-1/2 -translate-y-1/2 w-28 sm:w-60 h-28 sm:h-60 opacity-15 sm:opacity-20 group-hover:opacity-30 pointer-events-none transition-all duration-300 flex items-center justify-center">
@@ -327,11 +326,11 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({ onNavigateToExpo }) 
                   </div>
 
                   {/* Bottom Row: Application Button */}
-                  <div className="relative z-10 pt-2.5 sm:pt-4 mt-2 sm:mt-6 border-t border-[#27272a] flex items-center justify-end">
+                  <div className="relative z-10 pt-3 sm:pt-4 mt-2 sm:mt-6 border-t border-white/[0.05] flex items-center justify-end">
                     {isOpen ? (
                       <button
                         onClick={(e) => handleApplyClick(e, team.applicationUrl, team.title)}
-                        className="px-3.5 sm:px-5 py-1 sm:py-2 rounded-lg sm:rounded-xl bg-[#102040] hover:bg-[#183060] text-white font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-black/40 border border-[#234580] transition-all cursor-pointer active:scale-95"
+                        className="px-4 sm:px-5 py-1.5 sm:py-2 rounded bg-[#0d3b8c] hover:bg-[#154eb8] text-white font-semibold text-[10px] sm:text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <span>Başvur</span>
                         <ExternalLink className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
@@ -339,7 +338,7 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({ onNavigateToExpo }) 
                     ) : (
                       <button
                         disabled
-                        className="px-3.5 sm:px-5 py-1 sm:py-2 rounded-lg sm:rounded-xl bg-[#27272a] text-zinc-500 text-[10px] sm:text-xs font-semibold uppercase tracking-wider cursor-not-allowed"
+                        className="px-4 sm:px-5 py-1.5 sm:py-2 rounded bg-white/[0.04] text-zinc-500 text-[10px] sm:text-xs font-medium uppercase tracking-wider cursor-not-allowed"
                       >
                         Dönem Kapalı
                       </button>
@@ -352,25 +351,25 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({ onNavigateToExpo }) 
         </div>
 
         {/* BÖLÜM 2: SOSYAL BİRİMLER */}
-        <div className="space-y-3 sm:space-y-6 pt-1 sm:pt-4">
-          <div className="border-b border-[#27272a] pb-2 sm:pb-4">
+        <div className="space-y-4 sm:space-y-6 pt-1 sm:pt-4">
+          <div className="border-b border-white/[0.06] pb-2 sm:pb-4">
             <h2 className="text-base sm:text-3xl font-extrabold text-white tracking-tight">
               Sosyal Birimler
             </h2>
           </div>
 
           {/* Clean Card for Social Unit */}
-          <div className="bg-[#18181b] p-3.5 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] space-y-3 sm:space-y-6">
+          <div className="bg-white/[0.015] hover:bg-white/[0.03] p-4 sm:p-8 rounded-xl border border-white/[0.04] space-y-4 sm:space-y-6 transition-colors">
             <p className="text-[11px] sm:text-base text-slate-300 leading-relaxed font-normal">
               {socialUnit.desc}
             </p>
 
             {/* Bottom Row: Application Button */}
-            <div className="pt-3 sm:pt-6 border-t border-[#27272a] flex justify-end">
+            <div className="pt-3 sm:pt-6 border-t border-white/[0.05] flex justify-end">
               {socialUnit.isOpen !== false ? (
                 <button
                   onClick={(e) => handleApplyClick(e, socialUnit.applicationUrl, 'Sosyal Birimler')}
-                  className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#102040] hover:bg-[#183060] text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-black/40 border border-[#234580] transition-all cursor-pointer active:scale-95"
+                  className="w-full sm:w-auto px-5 sm:px-6 py-2 sm:py-2.5 rounded bg-[#0d3b8c] hover:bg-[#154eb8] text-white font-semibold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <span>Başvur</span>
                   <ExternalLink className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
@@ -378,7 +377,7 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({ onNavigateToExpo }) 
               ) : (
                 <button
                   disabled
-                  className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#27272a] text-zinc-500 text-[11px] sm:text-xs font-semibold uppercase tracking-wider cursor-not-allowed"
+                  className="w-full sm:w-auto px-5 sm:px-6 py-2 sm:py-2.5 rounded bg-white/[0.04] text-zinc-500 text-[11px] sm:text-xs font-medium uppercase tracking-wider cursor-not-allowed"
                 >
                   Dönem Kapalı
                 </button>
@@ -388,21 +387,21 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({ onNavigateToExpo }) 
         </div>
 
         {/* BÖLÜM 3: SARGE EXPO */}
-        <div className="space-y-3 sm:space-y-6 pt-1 sm:pt-4">
-          <div className="border-b border-[#27272a] pb-2 sm:pb-4">
+        <div className="space-y-4 sm:space-y-6 pt-1 sm:pt-4">
+          <div className="border-b border-white/[0.06] pb-2 sm:pb-4">
             <h2 className="text-base sm:text-3xl font-extrabold text-white tracking-tight">
               SARGE EXPO
             </h2>
           </div>
 
           {/* Clean Card for SARGE EXPO */}
-          <div className="relative bg-[#18181b] p-3.5 sm:p-8 rounded-xl sm:rounded-2xl border border-[#27272a] space-y-3 sm:space-y-6 overflow-hidden group">
+          <div className="relative bg-white/[0.015] hover:bg-white/[0.03] p-4 sm:p-8 rounded-xl border border-white/[0.04] space-y-4 sm:space-y-6 overflow-hidden group transition-colors">
             <p className="text-[11px] sm:text-base text-slate-300 leading-relaxed font-normal relative z-10">
               {expoUnit.desc}
             </p>
 
             {/* Bottom Row: Başvuru Yap Butonu -> Navigates to SARGE EXPO tab */}
-            <div className="pt-3 sm:pt-6 border-t border-[#27272a] flex justify-end relative z-10">
+            <div className="pt-3 sm:pt-6 border-t border-white/[0.05] flex justify-end relative z-10">
               <button
                 onClick={() => {
                   if (onNavigateToExpo) {
@@ -412,7 +411,7 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({ onNavigateToExpo }) 
                   }
                   window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
                 }}
-                className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-[#102040] hover:bg-[#183060] text-white font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-black/40 border border-[#234580] transition-all cursor-pointer active:scale-95"
+                className="w-full sm:w-auto px-5 sm:px-6 py-2 sm:py-2.5 rounded bg-[#0d3b8c] hover:bg-[#154eb8] text-white font-semibold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <span>Başvuru Yap</span>
                 <ArrowRight className="w-3.5 sm:w-4 h-3.5 sm:h-4" />

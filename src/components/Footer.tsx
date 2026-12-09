@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavTab } from '../types';
 import { SargeLogo } from './Logos';
-import { Shield, Rocket, MapPin, Mail, Phone, ExternalLink, Heart } from 'lucide-react';
+import { MapPin, Mail, Phone } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { getCachedDoc } from '../lib/firebaseCache';
 import { doc, getDoc } from 'firebase/firestore';
@@ -51,9 +51,9 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
   }, []);
 
   return (
-    <footer className="bg-[#09090b] border-t border-[#27272a] text-[#94A3B8] text-sm font-sans">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-12 pb-8 sm:pb-12 border-b border-[#27272a]">
+    <footer className="bg-[#09090b] border-t border-white/[0.06] text-[#94A3B8] text-sm font-sans">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-12 pb-8 sm:pb-12 border-b border-white/[0.06]">
           
           {/* Brand Column */}
           <div className="lg:col-span-2 space-y-3 sm:space-y-4">
@@ -69,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
                 href={/^https?:\/\//i.test((settings.instagram || '').trim()) ? settings.instagram.trim() : 'https://instagram.com/ktusarge'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#18181b] border border-[#27272a] hover:border-pink-500/50 text-[#94A3B8] hover:text-white transition-all text-xs sm:text-sm font-sans font-medium group"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.05] hover:border-pink-500/40 text-[#94A3B8] hover:text-white transition-colors text-xs sm:text-sm font-sans font-medium group"
               >
                 <svg
                   className="w-4 h-4 text-pink-500 group-hover:scale-110 transition-transform shrink-0"
@@ -90,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
                 href={/^https?:\/\//i.test((settings.linkedin || '').trim()) ? settings.linkedin.trim() : 'https://linkedin.com/company/ktusarge'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#18181b] border border-[#27272a] hover:border-blue-500/50 text-[#94A3B8] hover:text-white transition-all text-xs sm:text-sm font-sans font-medium group"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.02] border border-white/[0.05] hover:border-blue-500/40 text-[#94A3B8] hover:text-white transition-colors text-xs sm:text-sm font-sans font-medium group"
               >
                 <svg
                   className="w-4 h-4 text-[#0A66C2] group-hover:scale-110 transition-transform shrink-0"
