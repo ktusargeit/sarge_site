@@ -15,12 +15,47 @@ export const extractDriveId = (url?: string): string | null => {
 };
 
 /**
+ * Returns true if a URL points to localhost or a private LAN IP while the app is hosted on a public domain.
+ * Blocking these prevents Chromium's "Local Network Access" permission popup on public sites.
+ */
+export const isBlockedPrivateNetworkUrl = (url?: string): boolean => {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return false;
+  try {
+    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+    const isRunningLocally =
+      currentHost === 'localhost' ||
+      currentHost === '127.0.0.1' ||
+      currentHost === '::1';
+    if (isRunningLocally) return false;
+
+    const host = new URL(trimmed).hostname.toLowerCase();
+    if (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      host === '[::1]' ||
+      host.endsWith('.local') ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+      /^169\.254\./.test(host)
+    ) {
+      return true;
+    }
+  } catch {}
+  return false;
+};
+
+/**
  * Transforms any image URL (including Google Drive links) into a directly renderable, high-res web image URL.
  */
 export const formatImageUrl = (url?: string): string => {
   if (!url || typeof url !== 'string') return '';
   const trimmed = url.trim();
   if (!trimmed) return '';
+  if (isBlockedPrivateNetworkUrl(trimmed)) return '';
 
   const driveId = extractDriveId(trimmed);
   if (driveId) {

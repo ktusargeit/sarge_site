@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { formatImageUrl, handleImageFallback, extractDriveId } from '../lib/mediaUtils';
+import { formatImageUrl, handleImageFallback, extractDriveId, isBlockedPrivateNetworkUrl } from '../lib/mediaUtils';
 
 export interface ParsedMedia {
   type: 'video' | 'image' | 'youtube' | 'drive' | 'vimeo' | 'none';
@@ -12,6 +12,7 @@ export interface ParsedMedia {
 export const parseBackgroundMedia = (url?: string): ParsedMedia => {
   if (!url || !url.trim()) return { type: 'none', url: '' };
   const trimmed = url.trim();
+  if (isBlockedPrivateNetworkUrl(trimmed)) return { type: 'none', url: '' };
 
   // 1. YouTube Link (all formats including watch, youtu.be, shorts, embed, live, mobile)
   const ytMatch = trimmed.match(/(?:youtube(?:-nocookie)?\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=|shorts\/|live\/)|youtu\.be\/)([^"&?\/\s]{11})/i);
@@ -205,7 +206,7 @@ export const BackgroundMedia: React.FC<BackgroundMediaProps> = ({
               } catch {}
             }}
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[160%] sm:w-[130%] md:w-[120%] lg:w-[115%] h-[160%] sm:h-[130%] md:h-[120%] lg:h-[115%] min-w-full min-h-full object-cover pointer-events-none border-0 opacity-90 transition-opacity duration-300 select-none"
-            allow="autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope"
+            allow="autoplay; encrypted-media; picture-in-picture"
             title="YouTube Background Video"
             tabIndex={-1}
             loading="eager"
