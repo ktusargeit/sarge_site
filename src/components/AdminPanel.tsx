@@ -372,6 +372,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
     date: ''
   });
   const [showAnnouncementForm, setShowAnnouncementForm] = useState(false);
+  const [editingAnnouncementId, setEditingAnnouncementId] = useState<string | null>(null);
 
   const [newImage, setNewImage] = useState({ title: '', category: 'atolye', imageUrl: '', date: '', location: '', description: '' });
   const [editingImageId, setEditingImageId] = useState<string | null>(null);
@@ -1619,6 +1620,37 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
     }
   };
   
+  const resetAnnouncementForm = () => {
+    setNewAnnouncement({
+      title: '',
+      content: '',
+      summary: '',
+      source: 'Anadolu Ajansı',
+      sourceUrl: '',
+      imageUrl: '',
+      category: 'Ulusal Basın',
+      date: ''
+    });
+    setEditingAnnouncementId(null);
+    setShowAnnouncementForm(false);
+  };
+
+  const handleEditAnnouncement = (ann: any) => {
+    setEditingAnnouncementId(ann.id);
+    setNewAnnouncement({
+      title: ann.title || '',
+      content: ann.content || ann.summary || '',
+      summary: ann.summary || ann.content || '',
+      source: ann.source || 'Basın Bülteni',
+      sourceUrl: ann.sourceUrl || ann.url || '',
+      imageUrl: ann.imageUrl || ann.image || '',
+      category: ann.category || 'Ulusal Basın',
+      date: ann.date || ''
+    });
+    setShowAnnouncementForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleAddAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
     const titleVal = (newAnnouncement.title || '').trim();
@@ -1628,6 +1660,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
     if (!titleVal || (!contentVal && !summaryVal)) return;
     
     setIsLoading(true);
+    const isEditing = Boolean(editingAnnouncementId);
     const annData = {
       title: titleVal,
       content: contentVal,
@@ -1641,26 +1674,31 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
     };
 
     let saved = false;
-    let savedId = '';
+    let savedId = editingAnnouncementId || '';
 
     try {
       clearCache();
       const res = await fetch('/api/admin/announcements', {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify(annData)
+        body: JSON.stringify(isEditing ? { id: editingAnnouncementId, ...annData } : annData)
       });
       if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
         const data = await res.json().catch(() => null);
-        savedId = data?.id || '';
+        if (!isEditing) savedId = data?.id || '';
         saved = true;
       }
     } catch {}
 
     if (!saved) {
       try {
-        const refAdded = await addDoc(collection(db, 'announcements'), annData);
-        savedId = refAdded.id;
+        if (isEditing && editingAnnouncementId) {
+          await setDoc(doc(db, 'announcements', editingAnnouncementId), annData, { merge: true });
+          savedId = editingAnnouncementId;
+        } else {
+          const refAdded = await addDoc(collection(db, 'announcements'), annData);
+          savedId = refAdded.id;
+        }
         saved = true;
       } catch (err) {
         console.warn('Firestore announcement save error:', err);
@@ -1670,22 +1708,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
     setIsLoading(false);
 
     if (saved) {
-      setAnnouncements([{ id: savedId || Date.now().toString(), ...annData }, ...announcements]);
-      setNewAnnouncement({
-        title: '',
-        content: '',
-        summary: '',
-        source: 'Anadolu Ajansı',
-        sourceUrl: '',
-        imageUrl: '',
-        category: 'Ulusal Basın',
-        date: ''
-      });
-      setShowAnnouncementForm(false);
-      onShowToast('Basın haberi / duyuru başarıyla eklendi.');
+      if (isEditing && editingAnnouncementId) {
+        setAnnouncements(announcements.map(a => a.id === editingAnnouncementId ? { id: editingAnnouncementId, ...annData } : a));
+      } else {
+        setAnnouncements([{ id: savedId || Date.now().toString(), ...annData }, ...announcements]);
+      }
+      resetAnnouncementForm();
+      onShowToast(isEditing ? 'Basın haberi / duyuru başarıyla güncellendi.' : 'Basın haberi / duyuru başarıyla eklendi.');
       loadAnnouncements();
     } else {
-      onShowToast('Haber eklenirken hata oluştu.');
+      onShowToast(isEditing ? 'Haber güncellenirken hata oluştu.' : 'Haber eklenirken hata oluştu.');
     }
   };
 
@@ -2752,41 +2784,79 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs text-[#94A3B8] mb-1">Web Sitesi</label>
-                        <input type="text" value={sponsor.website} onChange={e => {
-                          const ns = [...sponsorsData]; ns[index].website = e.target.value; setSponsorsData(ns);
-                        }} className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2 text-sm text-white" />
+                        <label className="block text-xs text-[#94A3B8] mb-1">Web Sitesi (URL)</label>
+                        <input
+                          type="url"
+                          placeholder="https://..."
+                          value={sponsor.website || ''}
+                          onChange={e => {
+                            const ns = [...sponsorsData]; ns[index].website = e.target.value; setSponsorsData(ns);
+                          }}
+                          className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2 text-sm text-white focus:border-blue-500 outline-none"
+                        />
                       </div>
                       <div>
-                        <label className="block text-xs text-[#94A3B8] mb-1">Logo URL (Dosya Seç)</label>
-                        <div className="flex flex-wrap gap-2 items-center">
-                          <input type="text" value={sponsor.logoUrl || ''} onChange={e => {
+                        <label className="block text-xs text-[#94A3B8] mb-1">Kısa Açıklama</label>
+                        <input
+                          type="text"
+                          placeholder="Örn: Ana destekçi / Malzeme sponsoru"
+                          value={sponsor.description || ''}
+                          onChange={e => {
+                            const ns = [...sponsorsData]; ns[index].description = e.target.value; setSponsorsData(ns);
+                          }}
+                          className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2 text-sm text-white focus:border-blue-500 outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="block text-xs font-semibold text-[#94A3B8]">
+                        Logo URL (Doğrudan Resim Linki / Google Drive Linki veya Dosya Seç)
+                      </label>
+                      <div className="flex flex-wrap gap-2 items-center">
+                        <input
+                          type="text"
+                          value={sponsor.logoUrl || ''}
+                          onChange={e => {
                             const ns = [...sponsorsData]; ns[index].logoUrl = e.target.value; setSponsorsData(ns);
-                          }} className="flex-1 min-w-[160px] bg-[#18181b] border border-[#27272a] rounded-lg p-2 text-sm text-white" placeholder="Logo URL veya Dosya Seçin" />
-                          <label className="bg-white hover:bg-zinc-200 text-zinc-950 font-bold px-3 py-2 rounded-lg cursor-pointer text-sm font-semibold whitespace-nowrap">
-                            Seç
-                            <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageFileChange(e, (url) => {
-                              const ns = [...sponsorsData]; ns[index].logoUrl = url; setSponsorsData(ns);
-                            })} />
-                          </label>
-                          {sponsor.logoUrl && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const ns = [...sponsorsData]; ns[index].logoUrl = ''; setSponsorsData(ns);
-                                onShowToast('Sponsor logosu kaldırıldı. Kaydet butonuna basarak logosuz kaydedebilirsiniz.');
-                              }}
-                              className="bg-red-500/15 hover:bg-red-500/30 text-red-400 border border-red-500/30 px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
-                              title="Logoyu Kaldır"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Kaldır</span>
-                            </button>
-                          )}
-                        </div>
+                          }}
+                          className="flex-1 min-w-[200px] bg-[#18181b] border border-[#27272a] rounded-lg p-2 text-sm text-white focus:border-blue-500 outline-none"
+                          placeholder="https://... logo linkini yapıştırın veya dosya seçin"
+                        />
+                        <label className="bg-white hover:bg-zinc-200 text-zinc-950 font-bold px-3 py-2 rounded-lg cursor-pointer text-xs whitespace-nowrap transition-colors">
+                          Dosya Seç
+                          <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageFileChange(e, (url) => {
+                            const ns = [...sponsorsData]; ns[index].logoUrl = url; setSponsorsData(ns);
+                          })} />
+                        </label>
+                        {sponsor.logoUrl && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const ns = [...sponsorsData]; ns[index].logoUrl = ''; setSponsorsData(ns);
+                              onShowToast('Sponsor logosu kaldırıldı. Kaydet butonuna basarak logosuz kaydedebilirsiniz.');
+                            }}
+                            className="bg-red-500/15 hover:bg-red-500/30 text-red-400 border border-red-500/30 px-3 py-2 rounded-lg text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer"
+                            title="Logoyu Kaldır"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Kaldır</span>
+                          </button>
+                        )}
                       </div>
+                      {sponsor.logoUrl && (
+                        <div className="w-36 h-16 rounded-lg bg-white/[0.03] border border-[#27272a] p-2 flex items-center justify-center overflow-hidden">
+                          <img
+                            src={formatImageUrl(sponsor.logoUrl)}
+                            alt={sponsor.name}
+                            className="max-w-full max-h-full object-contain"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => handleImageFallback(e, sponsor.logoUrl)}
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                   <button onClick={() => {
@@ -2844,7 +2914,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
               </div>
               <button 
                 type="button"
-                onClick={() => setShowAnnouncementForm(!showAnnouncementForm)} 
+                onClick={() => {
+                  if (showAnnouncementForm) {
+                    resetAnnouncementForm();
+                  } else {
+                    setEditingAnnouncementId(null);
+                    setShowAnnouncementForm(true);
+                  }
+                }} 
                 className="bg-white hover:bg-zinc-200 text-zinc-950 font-bold px-4 py-2 rounded-lg flex items-center gap-2 text-sm transition-colors cursor-pointer shrink-0"
               >
                 {showAnnouncementForm ? 'İptal' : '+ Yeni Haber Ekle'}
@@ -2853,6 +2930,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
             
             {showAnnouncementForm && (
               <form onSubmit={handleAddAnnouncement} className="bg-[#09090b] p-5 sm:p-6 rounded-xl border border-[#27272a] space-y-4">
+                {editingAnnouncementId && (
+                  <div className="flex items-center justify-between bg-blue-500/10 border border-blue-500/30 rounded-lg px-3.5 py-2 text-xs text-blue-300">
+                    <span className="font-semibold flex items-center gap-1.5">
+                      <Edit3 className="w-3.5 h-3.5" /> Mevcut Haber Düzenleniyor
+                    </span>
+                    <button
+                      type="button"
+                      onClick={resetAnnouncementForm}
+                      className="text-zinc-400 hover:text-white underline cursor-pointer"
+                    >
+                      Vazgeç
+                    </button>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-[#94A3B8] mb-1">Haber Başlığı *</label>
@@ -2862,6 +2953,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
                       placeholder="Örn: KTÜ SARGE TEKNOFEST'te Ödül Kazandı"
                       value={newAnnouncement.title} 
                       onChange={e => setNewAnnouncement({...newAnnouncement, title: e.target.value})} 
+                      className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 text-sm text-white focus:border-blue-500 outline-none" 
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">Kaynak / Basın Kuruluşu</label>
+                    <input 
+                      type="text" 
+                      placeholder="Örn: Anadolu Ajansı, TRT Haber, KTÜ SARGE"
+                      value={newAnnouncement.source} 
+                      onChange={e => setNewAnnouncement({...newAnnouncement, source: e.target.value})} 
+                      className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 text-sm text-white focus:border-blue-500 outline-none" 
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">Yayın Tarihi (İsteğe Bağlı)</label>
+                    <input 
+                      type="text" 
+                      placeholder="Örn: 12 Ekim 2026"
+                      value={newAnnouncement.date} 
+                      onChange={e => setNewAnnouncement({...newAnnouncement, date: e.target.value})} 
                       className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 text-sm text-white focus:border-blue-500 outline-none" 
                     />
                   </div>
@@ -2880,15 +2993,46 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
                     />
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">Haber Fotoğrafı (URL)</label>
-                    <input 
-                      type="url" 
-                      placeholder="https://... (Fotoğrafın internetteki adresi)"
-                      value={newAnnouncement.imageUrl} 
-                      onChange={e => setNewAnnouncement({...newAnnouncement, imageUrl: e.target.value})} 
-                      className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 text-sm text-white focus:border-blue-500 outline-none" 
-                    />
+                  <div className="sm:col-span-2 space-y-2">
+                    <label className="block text-xs font-semibold text-[#94A3B8]">Haber Fotoğrafı (URL veya Bilgisayardan Yükle)</label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input 
+                        type="text" 
+                        placeholder="https://... (Fotoğrafın internetteki adresi veya Drive linki)"
+                        value={newAnnouncement.imageUrl} 
+                        onChange={e => setNewAnnouncement({...newAnnouncement, imageUrl: e.target.value})} 
+                        className="flex-1 bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 text-sm text-white focus:border-blue-500 outline-none" 
+                      />
+                      <label className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 px-4 py-2.5 rounded-lg cursor-pointer text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Dosya Seç</span>
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept="image/*"
+                          onChange={(e) => handleImageFileChange(e, (url) => setNewAnnouncement(prev => ({ ...prev, imageUrl: url })))}
+                        />
+                      </label>
+                    </div>
+                    {newAnnouncement.imageUrl && (
+                      <div className="relative w-32 h-20 rounded-lg overflow-hidden border border-[#27272a] bg-black">
+                        <img
+                          src={formatImageUrl(newAnnouncement.imageUrl)}
+                          alt="Önizleme"
+                          className="w-full h-full object-cover"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleImageFallback(e, newAnnouncement.imageUrl)}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setNewAnnouncement(prev => ({ ...prev, imageUrl: '' }))}
+                          className="absolute top-1 right-1 bg-red-600/90 hover:bg-red-500 text-white p-1 rounded"
+                          title="Fotoğrafı Kaldır"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="sm:col-span-2">
@@ -2902,23 +3046,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
                       className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 text-sm text-white focus:border-blue-500 outline-none resize-y" 
                     />
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#94A3B8] mb-1">Yayın Tarihi (İsteğe Bağlı)</label>
-                    <input 
-                      type="text" 
-                      placeholder="Örn: 12 Ekim 2026"
-                      value={newAnnouncement.date} 
-                      onChange={e => setNewAnnouncement({...newAnnouncement, date: e.target.value})} 
-                      className="w-full bg-[#18181b] border border-[#27272a] rounded-lg p-2.5 text-sm text-white focus:border-blue-500 outline-none" 
-                    />
-                  </div>
                 </div>
 
                 <div className="flex justify-end gap-3 pt-3 border-t border-[#27272a]">
                   <button 
                     type="button" 
-                    onClick={() => setShowAnnouncementForm(false)} 
+                    onClick={resetAnnouncementForm} 
                     className="px-4 py-2 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold hover:bg-zinc-700 transition-colors cursor-pointer"
                   >
                     İptal
@@ -2928,8 +3061,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
                     disabled={isLoading}
                     className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg text-xs transition-colors flex items-center gap-1.5 shadow-md shadow-blue-900/40 cursor-pointer"
                   >
-                    <Newspaper className="w-3.5 h-3.5" />
-                    <span>Haberi Kaydet ve Yayınla</span>
+                    {editingAnnouncementId ? <Check className="w-3.5 h-3.5" /> : <Newspaper className="w-3.5 h-3.5" />}
+                    <span>{editingAnnouncementId ? 'Değişiklikleri Güncelle' : 'Haberi Kaydet ve Yayınla'}</span>
                   </button>
                 </div>
               </form>
@@ -2949,7 +3082,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
                   <div key={ann.id} className="bg-[#09090b] p-4 rounded-xl border border-[#27272a] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-zinc-700 transition-colors">
                     <div className="flex items-start gap-3 min-w-0 flex-1">
                       {ann.imageUrl ? (
-                        <img src={ann.imageUrl} alt="" className="w-16 h-12 object-cover rounded-lg bg-zinc-900 shrink-0 border border-[#27272a]" />
+                        <img
+                          src={formatImageUrl(ann.imageUrl)}
+                          alt=""
+                          className="w-16 h-12 object-cover rounded-lg bg-zinc-900 shrink-0 border border-[#27272a]"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleImageFallback(e, ann.imageUrl)}
+                        />
                       ) : (
                         <div className="w-16 h-12 rounded-lg bg-zinc-900 border border-[#27272a] flex items-center justify-center shrink-0 text-zinc-600">
                           <Newspaper className="w-5 h-5" />
@@ -2980,7 +3119,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onShowToast }) => {
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => handleEditAnnouncement(ann)}
+                        className="text-blue-400 hover:text-blue-300 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Düzenle</span>
+                      </button>
                       <button 
+                        type="button"
                         onClick={() => handleDeleteAnnouncement(ann.id)} 
                         className="text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                       >

@@ -4,6 +4,7 @@ import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { ExternalLink, Search } from 'lucide-react';
 import { PRESS_DATA } from '../data/mockData';
 import { PressItem } from '../types';
+import { formatImageUrl, handleImageFallback } from '../lib/mediaUtils';
 
 export const AnnouncementsSection: React.FC = () => {
   const [pressItems, setPressItems] = useState<PressItem[]>(PRESS_DATA);
@@ -117,9 +118,11 @@ export const AnnouncementsSection: React.FC = () => {
                     <div className="aspect-[16/10] w-full overflow-hidden bg-black relative">
                       {item.imageUrl ? (
                         <img
-                          src={item.imageUrl}
+                          src={formatImageUrl(item.imageUrl)}
                           alt={item.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
+                          referrerPolicy="no-referrer"
+                          onError={(e) => handleImageFallback(e, item.imageUrl)}
                           loading="lazy"
                         />
                       ) : (

@@ -203,7 +203,7 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6">
             {(() => {
               const featured = projectsData.filter((p) => p.isFeatured);
               const listToDisplay = featured.length > 0 ? featured : projectsData;
@@ -243,23 +243,23 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#0e1d38] via-[#091326] to-[#14264d]">
-                          <span className="text-xs font-semibold tracking-widest uppercase text-white/30">KTÜ SARGE</span>
+                          <span className="text-[10px] sm:text-xs font-semibold tracking-widest uppercase text-white/30">KTÜ SARGE</span>
                         </div>
                       )}
                     </div>
                     
-                    <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                      <div className="space-y-1.5">
-                        <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-blue-400 transition-colors">
+                    <div className="p-2.5 sm:p-6 flex-1 flex flex-col justify-between space-y-2 sm:space-y-4">
+                      <div className="space-y-1 sm:space-y-1.5">
+                        <h3 className="text-xs sm:text-base font-bold text-white group-hover:text-blue-400 transition-colors line-clamp-1 sm:line-clamp-none">
                           {proj.name}
                         </h3>
-                        <p className="text-xs sm:text-sm text-[#94A3B8] line-clamp-2 leading-relaxed">
+                        <p className="text-[11px] sm:text-sm text-[#94A3B8] line-clamp-2 leading-relaxed">
                           {proj.shortDesc || proj.fullDesc}
                         </p>
                       </div>
-                      <div className="pt-2 flex items-center justify-between text-[11px] sm:text-xs font-medium text-white/60 group-hover:text-white transition-colors">
+                      <div className="pt-1 sm:pt-2 flex items-center justify-between text-[10px] sm:text-xs font-medium text-white/60 group-hover:text-white transition-colors">
                         <span>Detayları İncele</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </div>
                   </div>
@@ -278,7 +278,7 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
           </div>
 
           <div
-            className={`grid grid-cols-1 gap-4 sm:gap-6 ${
+            className={`grid grid-cols-2 gap-2.5 sm:gap-6 ${
               spotlights.length % 2 === 0 && spotlights.length % 3 !== 0
                 ? 'md:grid-cols-2'
                 : 'md:grid-cols-3'
@@ -287,17 +287,17 @@ export const Hero: React.FC<HeroProps> = ({ setActiveTab, onSelectProject }) => 
             {spotlights.map((ach, i) => (
               <div
                 key={i}
-                className="bg-white/[0.015] hover:bg-white/[0.03] border border-white/[0.04] p-5 sm:p-7 rounded-xl space-y-2.5 transition-colors flex flex-col justify-between"
+                className="bg-white/[0.015] hover:bg-white/[0.03] border border-white/[0.04] p-3 sm:p-7 rounded-xl space-y-1.5 sm:space-y-2.5 transition-colors flex flex-col justify-between"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[11px] font-medium">
+                <div className="space-y-1.5 sm:space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-medium">
                     <span className="text-blue-400/85 tracking-wider">{ach.year}</span>
-                    <span className="text-[#94A3B8]">{ach.rank}</span>
+                    <span className="text-[#94A3B8] truncate">{ach.rank}</span>
                   </div>
-                  <h3 className="text-sm sm:text-lg font-bold text-white">
+                  <h3 className="text-xs sm:text-lg font-bold text-white leading-snug">
                     {ach.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed">
+                  <p className="text-[11px] sm:text-sm text-[#94A3B8] leading-relaxed line-clamp-4 sm:line-clamp-none">
                     {ach.desc}
                   </p>
                 </div>

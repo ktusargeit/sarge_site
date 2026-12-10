@@ -260,7 +260,7 @@ export default function App() {
         <Header
           activeTab={activeTab}
           setActiveTab={(t) => handleTabChange(t)}
-          onOpenJoinModal={() => handleTabChange('contact')}
+          onOpenJoinModal={() => handleTabChange('teams')}
         />
       )}
 
@@ -276,7 +276,7 @@ export default function App() {
         {activeTab === 'teams' && <TeamsSection onNavigateToExpo={() => handleTabChange('expo')} />}
         {activeTab === 'projects' && (
           <ProjectsSection
-            onOpenJoinModal={() => handleTabChange('contact')}
+            onOpenJoinModal={() => handleTabChange('teams')}
             initialProjectId={selectedProjectId}
           />
         )}

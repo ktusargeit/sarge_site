@@ -3,6 +3,7 @@ import React from 'react';
 import { Sponsor } from '../types';
 import { Building2, ExternalLink, Download, Send, CheckCircle2, Award, Shield, FileText, ChevronRight } from 'lucide-react';
 import { getCachedDoc } from '../lib/firebaseCache';
+import { formatImageUrl, handleImageFallback } from '../lib/mediaUtils';
 import { useState, useEffect } from 'react';
 
 interface SponsorsSectionProps {
@@ -29,10 +30,30 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
   }, []);
   
   
-    const mainSponsors = sponsorsData.filter((s) => s.tier === 'ana');
+  const mainSponsors = sponsorsData.filter((s) => s.tier === 'ana');
   const platinSponsors = sponsorsData.filter((s) => s.tier === 'platin');
-  const altınSponsors = sponsorsData.filter((s) => s.tier === 'altin');
-  const gumusSponsors = sponsorsData.filter((s) => s.tier === 'gumus');
+  const otherSponsors = sponsorsData.filter((s) => s.tier !== 'ana' && s.tier !== 'platin');
+
+  const renderSponsorLogo = (sponsor: Sponsor, textClass: string) => {
+    const logoSrc = formatImageUrl(sponsor.logoUrl);
+    if (logoSrc) {
+      return (
+        <img
+          src={logoSrc}
+          alt={sponsor.name}
+          className="max-w-full max-h-full object-contain"
+          referrerPolicy="no-referrer"
+          onError={(e) => handleImageFallback(e, sponsor.logoUrl)}
+          loading="lazy"
+        />
+      );
+    }
+    return (
+      <span className={textClass}>
+        {sponsor.name}
+      </span>
+    );
+  };
 
   return (
     <div className="py-6 sm:py-16 bg-[#09090b] text-[#E2E8F0] font-sans">
@@ -72,10 +93,8 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
                       key={sponsor.id}
                       className="bg-white/[0.015] hover:bg-white/[0.03] p-4 sm:p-6 rounded-xl border border-white/[0.05] transition-colors flex flex-col sm:flex-row items-center gap-4 sm:gap-6 relative group"
                     >
-                      <div className="w-full sm:w-40 h-20 sm:h-24 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-2 sm:p-3 shrink-0">
-                        <span className="font-extrabold font-sans text-base sm:text-lg text-white tracking-wider">
-                          {sponsor.name}
-                        </span>
+                      <div className="w-full sm:w-40 h-20 sm:h-24 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-2 sm:p-3 shrink-0 overflow-hidden">
+                        {renderSponsorLogo(sponsor, 'font-extrabold font-sans text-base sm:text-lg text-white tracking-wider text-center')}
                       </div>
 
                       <div className="space-y-1.5 sm:space-y-2 text-center sm:text-left flex-1">
@@ -122,14 +141,25 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
                       key={sponsor.id}
                       className="bg-white/[0.015] hover:bg-white/[0.03] p-6 rounded-xl border border-white/[0.04] transition-colors flex flex-col sm:flex-row items-center gap-6"
                     >
-                      <div className="w-full sm:w-36 h-20 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-3 shrink-0">
-                        <span className="font-bold font-sans text-base text-white tracking-wider">
-                          {sponsor.name}
-                        </span>
+                      <div className="w-full sm:w-36 h-20 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-3 shrink-0 overflow-hidden">
+                        {renderSponsorLogo(sponsor, 'font-bold font-sans text-base text-white tracking-wider text-center')}
                       </div>
 
                       <div className="space-y-1.5 text-center sm:text-left flex-1">
-                        <h3 className="text-base font-bold text-white font-sans">{sponsor.name}</h3>
+                        <div className="flex items-center justify-center sm:justify-between gap-2">
+                          <h3 className="text-base font-bold text-white font-sans">{sponsor.name}</h3>
+                          {sponsor.website && /^https?:\/\//i.test(sponsor.website.trim()) && (
+                            <a
+                              href={sponsor.website.trim()}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[10px] sm:text-xs text-zinc-300 hover:text-white flex items-center gap-1 font-sans"
+                            >
+                              <span>Web Sitesi</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
                         <p className="text-xs text-[#94A3B8] leading-relaxed">
                           {sponsor.description}
                         </p>
@@ -140,8 +170,8 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
               </div>
             )}
 
-            {/* Tier 3: Altın & Gümüş Sponsorlar */}
-            {(altınSponsors.length > 0 || gumusSponsors.length > 0) && (
+            {/* Tier 3: Altın, Gümüş & Kurumsal Destekçiler */}
+            {otherSponsors.length > 0 && (
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-sans font-semibold uppercase tracking-widest text-[#CBD5E1]">
@@ -151,19 +181,33 @@ export const SponsorsSection: React.FC<SponsorsSectionProps> = ({ onShowToast })
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {[...altınSponsors, ...gumusSponsors].map((sponsor) => (
+                  {otherSponsors.map((sponsor) => (
                     <div
                       key={sponsor.id}
-                      className="bg-white/[0.015] hover:bg-white/[0.03] p-4 rounded-xl border border-white/[0.04] transition-colors text-center space-y-2"
+                      className="bg-white/[0.015] hover:bg-white/[0.03] p-4 rounded-xl border border-white/[0.04] transition-colors text-center space-y-2 flex flex-col justify-between"
                     >
-                      <div className="h-14 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-2">
-                        <span className="font-bold font-sans text-xs text-white">
-                          {sponsor.name}
-                        </span>
+                      <div className="space-y-2">
+                        <div className="h-16 bg-white/[0.02] rounded-lg border border-white/[0.04] flex items-center justify-center p-2 overflow-hidden">
+                          {renderSponsorLogo(sponsor, 'font-bold font-sans text-xs text-white text-center')}
+                        </div>
+                        <h4 className="text-xs font-bold text-white truncate">{sponsor.name}</h4>
+                        {sponsor.description && (
+                          <p className="text-[11px] text-[#94A3B8] line-clamp-2">
+                            {sponsor.description}
+                          </p>
+                        )}
                       </div>
-                      <p className="text-[11px] text-[#94A3B8] line-clamp-2">
-                        {sponsor.description}
-                      </p>
+                      {sponsor.website && /^https?:\/\//i.test(sponsor.website.trim()) && (
+                        <a
+                          href={sponsor.website.trim()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] text-zinc-400 hover:text-white inline-flex items-center justify-center gap-1 pt-1"
+                        >
+                          <span>Web Sitesi</span>
+                          <ExternalLink className="w-2.5 h-2.5" />
+                        </a>
+                      )}
                     </div>
                   ))}
                 </div>
